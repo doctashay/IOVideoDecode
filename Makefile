@@ -9,8 +9,16 @@ INSTALL_NAME_TOOL ?= install_name_tool
 FRAMEWORK = $(BUILD)/IOVideoDecode.framework
 VERSION = $(FRAMEWORK)/Versions/A
 HEADERS = $(wildcard include/IOVideoDecode/*.h)
-OBJECTS = $(BUILD)/client.o $(BUILD)/iokit.o
+OBJECTS = $(BUILD)/client.o $(BUILD)/video.o $(BUILD)/rdnvd_h264.o $(BUILD)/async.o $(BUILD)/pool.o $(BUILD)/gl.o $(BUILD)/iokit.o
 LIBS = -framework IOKit -framework CoreFoundation
+PKG_CONFIG ?= pkg-config
+ifeq ($(SOFTWARE),1)
+BUILD := $(BUILD)-software
+OBJECTS += $(BUILD)/software.o
+PRIVATE_REQUIRES = libavcodec libavutil
+CPPFLAGS += -DIOVD_SOFTWARE $(shell $(PKG_CONFIG) --cflags libavcodec libavutil)
+LIBS += $(shell $(PKG_CONFIG) --libs libavcodec libavutil)
+endif
 INSTALL_NAME ?= @executable_path/../Frameworks/IOVideoDecode.framework/Versions/A/IOVideoDecode
 RELEASE := $(shell awk '$$2 == "IOVD_LIBRARY_VERSION" {gsub(/"/,"",$$3); print $$3}' include/IOVideoDecode/IOVideoDecode.h)
 DYLIB = libIOVideoDecode.1.dylib
@@ -29,7 +37,7 @@ define framework_layout
 	ln -sfn Versions/Current/IOVideoDecode "$(1)/IOVideoDecode"
 endef
 
-.PHONY: all framework examples test check install clean
+.PHONY: all packets framework examples test check check-gl install clean
 all: framework examples $(BUILD)/iovdinfo
 framework: $(VERSION)/IOVideoDecode
 examples: $(BUILD)/probe $(BUILD)/decode
@@ -37,7 +45,7 @@ examples: $(BUILD)/probe $(BUILD)/decode
 $(BUILD):
 	mkdir -p $@
 
-$(BUILD)/%.o: src/%.c src/transport.h $(HEADERS) | $(BUILD)
+$(BUILD)/%.o: src/%.c src/transport.h src/gpu.h src/stream.h src/rdnvd_h264.h $(HEADERS) | $(BUILD)
 	$(CC) $(FLAGS) -c $< -o $@
 
 $(BUILD)/libIOVideoDecode.a: $(OBJECTS)
@@ -75,13 +83,25 @@ install: framework $(BUILD)/iovdinfo $(BUILD)/libIOVideoDecode.a
 	$(INSTALL_NAME_TOOL) -change @loader_path/$(DYLIB) "$(PREFIX)/lib/$(DYLIB)" "$(ROOT)/bin/iovdinfo"
 	$(call framework_layout,$(INSTALLED_FRAMEWORK))
 	$(INSTALL) -m 755 $(VERSION)/IOVideoDecode "$(INSTALLED_FRAMEWORK)/Versions/A/"
-	sed -e 's|@PREFIX@|$(PREFIX)|g' -e 's|@VERSION@|$(RELEASE)|g' iovideodecode.pc.in \
+	sed -e 's|@REQUIRES@|$(PRIVATE_REQUIRES)|g' -e 's|@PREFIX@|$(PREFIX)|g' -e 's|@VERSION@|$(RELEASE)|g' iovideodecode.pc.in \
 	    > "$(BUILD)/iovideodecode.pc"
 	$(INSTALL) -m 644 "$(BUILD)/iovideodecode.pc" "$(ROOT)/lib/pkgconfig/"
 	$(INSTALL) -m 644 LICENSE ABI.txt "$(ROOT)/share/doc/iovideodecode/"
 
-$(BUILD)/conformance: tests/conformance.c src/client.c src/transport.h $(HEADERS) | $(BUILD)
-	$(CC) $(FLAGS) $(LDFLAGS) -Isrc tests/conformance.c src/client.c -o $@
+$(BUILD)/conformance: tests/packet64.h tests/conformance.c src/client.c src/async.c src/video.c src/rdnvd_h264.c src/transport.h src/gpu.h src/stream.h src/rdnvd_h264.h $(HEADERS) | $(BUILD)
+	$(CC) $(FLAGS) $(LDFLAGS) -Isrc tests/conformance.c src/client.c src/async.c src/video.c src/rdnvd_h264.c -UIOVD_SOFTWARE -lpthread -o $@
+
+$(BUILD)/gl-test: tests/gl.c tests/packet64.h examples/red_frame.h $(BUILD)/libIOVideoDecode.a
+	$(CC) $(FLAGS) $(LDFLAGS) -Iexamples $< $(BUILD)/libIOVideoDecode.a $(LIBS) -framework OpenGL -o $@
+
+$(BUILD)/packets: tests/packets.c $(BUILD)/libIOVideoDecode.a
+	$(CC) $(FLAGS) $(LDFLAGS) $< $(BUILD)/libIOVideoDecode.a $(LIBS) \
+	    $(shell $(PKG_CONFIG) --cflags --libs libavformat libavcodec libavutil) -o $@
+
+packets: $(BUILD)/packets
+
+check-gl: $(BUILD)/gl-test
+	$(BUILD)/gl-test
 
 test: $(BUILD)/conformance
 	$(BUILD)/conformance

@@ -8,3 +8,4 @@ Version: @VERSION@
 Libs: -L${libdir} -lIOVideoDecode
 Libs.private: -framework IOKit -framework CoreFoundation
 Cflags: -I${includedir}
+Requires.private: @REQUIRES@
