@@ -1,0 +1,7 @@
+_iovd_close
+_iovd_decode_h264
+_iovd_enumerate
+_iovd_get_device
+_iovd_open_h264
+_iovd_strerror
+_iovd_supports_h264

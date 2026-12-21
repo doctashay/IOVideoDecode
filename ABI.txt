@@ -1,0 +1,86 @@
+IOVideoDecode 1
+===============
+
+IOVideoDecodeABI.h defines the wire records. All fields use host byte
+order and fixed widths. Do not pack the structs. Set version to 1 in
+every record that has it, including nested config and picture records.
+Set bytes to the full record size. Unused fields, reserved words and
+request flags must be zero. Reject unknown versions and incorrect sizes.
+
+Discovery
+---------
+
+An IOAccelerator service accepts IOServiceOpen type 0x696f7664 ('iovd').
+Use IOConnectCallStructMethod or the equivalent Tiger methods. Sizes are
+in bytes. The type names below omit the iovd_ prefix.
+
+    Selector          Input          Output
+    0 QUERY           -              caps 128
+    1 CREATE_H264     create 96      session 128
+    2 DECODE_H264     decode 548     output 128
+    3 RELEASE         release 32     -
+    4 DESTROY         destroy 32     -
+
+QUERY allocates no session. Return magic 0x494f5644 and one of these states.
+
+    0             Production decoding unavailable
+    READY         Can accept a session
+    READY | BUSY  Supported, currently at capacity
+    RETRY         Query lock contended, try again later
+
+Use zero codec and output masks for unavailable and retry states. For
+ready states set the H264 and NV12 bits, profile and level masks, coded
+size, reference and upload limits, session count, one in-flight request
+and two output slots. The header defines bit positions. Check replies
+with iovd_valid_caps. A successful query does not reserve capacity.
+
+The library tries the older 'rdnv' client only when opening 'iovd'
+returns kIOReturnUnsupported. Implementing 'iovd' alone is sufficient.
+
+Session
+-------
+
+CREATE_H264 takes a 56-byte config inside create. Use SPS profile_idc
+66, 77 or 100, level_idc in tenths, coded dimensions in pixels before
+cropping, chroma_format_idc 1, frame_mbs_only_flag 1 and 8-bit samples.
+Both dimensions must be multiples of 16. The driver validates stream
+limits and returns a nonzero token scoped to this connection. Create
+one session per connection. Configuration changes require a fresh one.
+
+Map these memory types on that connection with IOConnectMapMemory.
+
+    0x100  writable upload buffer, at least upload_bytes
+    0x101  read-only output slot 0, at least output_bytes
+    0x102  read-only output slot 1, at least output_bytes
+
+The output format is NV12. Y has coded_height rows and interleaved UV
+has half as many. Strides and offsets are in bytes from each mapping's
+base. Each row has coded_width useful bytes. Both planes must fit in
+output_bytes without overlap.
+
+Picture submission
+------------------
+
+Begin with an IDR. For each picture in decode order, put its VCL NAL units
+in the upload buffer, each prefixed with 00 00 00 01. bitstream_bytes
+includes the prefixes. The driver handles any hardware padding. The
+caller keeps the buffer unchanged until DECODE_H264 returns.
+
+The 516-byte picture starts at byte 32 of decode. Supply the resolved
+SPS and PPS fields and nonzero scaling weights in raster order. Use the
+intra and inter luma lists for the two 8x8 matrices. No field pictures,
+slice groups or long-term references. List short-term references newest
+first with frame numbers and paired top and bottom field order counts.
+Clear unused entries. Limit the list to max_num_ref_frames and 16.
+
+Both sequences start at 1 and advance on successful decode only. Do not
+wrap. Echo request_sequence in the synchronous reply along with the
+session token, output_sequence, slot and the exact session plane layout.
+The selected slot must be complete and stable until RELEASE supplies the
+same token, slot and output_sequence. If both slots are held, return
+kIOReturnBusy without consuming the request. Presentation order belongs
+to the application.
+
+Release frames and unmap all buffers before DESTROY. Closing a connection
+must reclaim abandoned sessions. After a failed decode or invalid reply,
+close and restart at an IDR. A busy decode can retry the same request.
