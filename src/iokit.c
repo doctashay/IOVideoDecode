@@ -4,6 +4,14 @@
 #include <IOKit/graphics/IOAccelClientConnect.h>
 #include <unistd.h>
 
+#if defined(__LP64__) && __LP64__
+typedef mach_vm_address_t map_address_t;
+typedef mach_vm_size_t map_size_t;
+#else
+typedef vm_address_t map_address_t;
+typedef vm_size_t map_size_t;
+#endif
+
 static int status(kern_return_t result)
 {
     switch (result) {
@@ -76,8 +84,8 @@ int transport_call(iovd_handle connection, uint32_t selector, const void *in, si
 int transport_map(iovd_handle connection, uint32_t type, int readonly, void **address,
                   size_t *length)
 {
-    vm_address_t base = 0;
-    vm_size_t size = 0;
+    map_address_t base = 0;
+    map_size_t size = 0;
     IOOptionBits flags = kIOMapAnywhere | (readonly ? kIOMapReadOnly : 0);
     int rc = status(IOConnectMapMemory(connection, type, mach_task_self(), &base, &size, flags));
     if (rc)
@@ -89,7 +97,7 @@ int transport_map(iovd_handle connection, uint32_t type, int readonly, void **ad
 
 void transport_unmap(iovd_handle connection, uint32_t type, void *address)
 {
-    IOConnectUnmapMemory(connection, type, mach_task_self(), (vm_address_t)address);
+    IOConnectUnmapMemory(connection, type, mach_task_self(), (map_address_t)address);
 }
 
 void transport_wait(void) { usleep(1000); }

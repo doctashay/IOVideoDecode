@@ -1,0 +1,10 @@
+prefix=@PREFIX@
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: IOVideoDecode
+Description: IOKit hardware H.264 decoding for Mac OS X
+Version: @VERSION@
+Libs: -L${libdir} -lIOVideoDecode
+Libs.private: -framework IOKit -framework CoreFoundation
+Cflags: -I${includedir}

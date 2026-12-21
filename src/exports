@@ -1,3 +1,5 @@
+_iovd_api_version
+_iovd_library_version
 _iovd_close
 _iovd_decode_h264
 _iovd_enumerate

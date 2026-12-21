@@ -295,6 +295,8 @@ static void count(const struct iovd_device *d, void *unused)
 
 int main(void)
 {
+    CHECK(iovd_api_version() == IOVD_API_VERSION);
+    CHECK(!strcmp(iovd_library_version(), IOVD_LIBRARY_VERSION));
     CHECK(sizeof(struct iovd_caps) == 128 && sizeof(struct iovd_h264_config) == 56);
     CHECK(sizeof(struct iovd_h264_picture) == 516 && offsetof(struct iovd_decode, picture) == 32);
     CHECK(IOVD_CLIENT_TYPE == 0x696f7664u && IOVD_MAGIC == 0x494f5644u);

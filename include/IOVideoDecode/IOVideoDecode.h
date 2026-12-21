@@ -8,6 +8,13 @@
 extern "C" {
 #endif
 
+#define IOVD_LIBRARY_VERSION "1.0.0"
+#define IOVD_API_VERSION 1u
+
+/* Compare the linked library with these headers before starting a session. */
+const char *iovd_library_version(void);
+uint32_t iovd_api_version(void);
+
 typedef struct iovd_decoder iovd_decoder;
 
 enum iovd_status {

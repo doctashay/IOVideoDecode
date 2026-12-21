@@ -2,6 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+const char *iovd_library_version(void) { return IOVD_LIBRARY_VERSION; }
+
+uint32_t iovd_api_version(void) { return IOVD_API_VERSION; }
+
 struct iovd_decoder {
     struct iovd_device device;
     struct iovd_session session;
