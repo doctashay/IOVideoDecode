@@ -1,15 +1,18 @@
-# IOVideoDecode
+# libvideoaccel
 
 A C library for hardware H.264 decoding on PowerPC Mac OS X. It accepts
 compressed access units or pre-parsed pictures and returns CPU or GPU frames.
 An optional build adds software decoding for three legacy codecs.
 
+The library keeps the existing `iovd_` C symbols and driver ABI. Rebuild
+clients with `<libvideoaccel/videoaccel.h>` and `pkg-config libvideoaccel`.
+
 ## Build and test
 
 ```sh
 make
-build/iovdinfo
-build/iovdinfo --self-test
+build/videoaccel-info
+build/videoaccel-info --self-test
 ```
 
 The default report lists driver capabilities without opening a decode
@@ -73,7 +76,7 @@ tests/packets.c for complete examples.
 ### Codec limits
 
 The v1 driver ABI accepts progressive 8-bit H.264 4:2:0 with short-term
-references. Use `iovdinfo --codecs` to see driver support and optional software
+references. Use `videoaccel-info --codecs` to see driver support and optional software
 decoders separately. Its theoretical rows follow the
 [X.Org UVD table](https://www.x.org/RadeonFeature/) and never enable a decoder.
 The 1.4 hardware backend submits H.264 only. RadeonNI's experimental
@@ -84,7 +87,7 @@ The default build has no dependency on FFmpeg. Use `make SOFTWARE=1` for
 optional libavcodec decoding of MPEG-2, MPEG-4 Part 2 and VC-1 with even-sized
 8-bit 4:2:0 output. This build uses build-software. Use the same option
 when installing. Check `iovd_software_codecs()` at runtime. The software
-backend never handles H.264. Build the FFmpeg +iovideodecode dependency with the
+backend never handles H.264. Build the FFmpeg +videoaccel dependency with the
 default library to avoid a circular package dependency.
 
 `make SOFTWARE=1 packets` builds a demuxing test using libavformat.
@@ -220,7 +223,7 @@ RadeonNI's `rdnv` bridge packs the two fields into caller-owned
 `GL_TEXTURE_2D` textures on the GPU. Allocate level zero as full coded size
 `GL_R8` and half width and height `GL_RG8` (U then V). Use the same GPU and
 make the destination context current. Call `iovd_gl_available()` to check
-the current context. IOVideoDecode resolves the already loaded GL driver at
+the current context. libvideoaccel resolves the already loaded GL driver at
 runtime. Only the test links OpenGL directly.
 
 Import once per surface with a timeout of 1 to 2000 ms. After success, release
@@ -259,18 +262,18 @@ the caller.
 
 ```sh
 make install PREFIX=/usr/local
-cc -std=c99 examples/probe.c $(pkg-config --cflags --libs iovideodecode) -o probe
+cc -std=c99 examples/probe.c $(pkg-config --cflags --libs libvideoaccel) -o probe
 ```
 
 Packages can set `DESTDIR` for staging. The install includes headers, a
-versioned dylib, a static archive, `iovdinfo` and the framework under
+versioned dylib, a static archive, `videoaccel-info` and the framework under
 `$PREFIX/Library/Frameworks`. For a private prefix, add `$PREFIX/lib/pkgconfig`
 to `PKG_CONFIG_PATH`.
 
-For app bundles, copy `build/IOVideoDecode.framework` to `Contents/Frameworks`
-and link with `-Fbuild -framework IOVideoDecode`.
+For app bundles, copy `build/libvideoaccel.framework` to `Contents/Frameworks`
+and link with `-Fbuild -framework libvideoaccel`.
 
-Include `<IOVideoDecode/IOVideoDecode.h>`. Compare `iovd_api_version()` with
+Include `<libvideoaccel/videoaccel.h>`. Compare `iovd_api_version()` with
 `IOVD_API_VERSION` for compatibility. `iovd_library_version()` returns the
 library release. The [probe](examples/probe.c) demonstrates enumeration.
 
@@ -282,8 +285,8 @@ Mac OS X 10.5.8, using the 10.4u and 10.5 SDKs.
 
 - [ ] Verify hardware decoding through RadeonNI's native `iovd` client.
 - [ ] Run the test suite on Tiger and Snow Leopard PowerPC.
-- [x] Package IOVideoDecode for PPCPorts.
-- [ ] Add optional `+iovideodecode` variants for FFmpeg and mpv and test software fallback.
+- [x] Package libvideoaccel for PPCPorts.
+- [ ] Add optional `+videoaccel` variants for FFmpeg and mpv and test software fallback.
 - [x] Support GPU-resident frames and OpenGL packing on RadeonNI.
-- [ ] Adapt the RadeonNI QuickTime 7 component to use IOVideoDecode.
+- [ ] Adapt the RadeonNI QuickTime 7 component to use libvideoaccel.
 - [ ] Prototype a VDA-compatible API for applications that already support it.

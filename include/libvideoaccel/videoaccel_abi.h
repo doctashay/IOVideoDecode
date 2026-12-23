@@ -1,4 +1,4 @@
-/* IOVideoDecode v1. Public, native-endian IOKit wire types for both word sizes. */
+/* libvideoaccel v1. Public, native-endian IOKit wire types for both word sizes. */
 #ifndef IOVD_ABI_H
 #define IOVD_ABI_H
 #include <stdint.h>

@@ -1,4 +1,4 @@
-#include <IOVideoDecode/IOVideoDecode.h>
+#include <libvideoaccel/videoaccel.h>
 #include <stdlib.h>
 #include <string.h>
 #ifdef __APPLE__

@@ -1,6 +1,6 @@
 #ifndef IOVD_RED_FRAME_H
 #define IOVD_RED_FRAME_H
-#include <IOVideoDecode/IOVideoDecode.h>
+#include <libvideoaccel/videoaccel.h>
 #include <stdio.h>
 #include <string.h>
 

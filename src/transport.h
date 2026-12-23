@@ -1,6 +1,6 @@
 #ifndef IOVD_TRANSPORT_H
 #define IOVD_TRANSPORT_H
-#include <IOVideoDecode/IOVideoDecode.h>
+#include <libvideoaccel/videoaccel.h>
 
 #define IOVD_LEGACY_TYPE 0x72646e76u
 typedef uint32_t iovd_handle;

@@ -1,11 +1,11 @@
-#include <IOVideoDecode/IOVideoDecode.h>
+#include <libvideoaccel/videoaccel.h>
 #include <stdio.h>
 #include <string.h>
 #include "red_frame.h"
 
 static void version(void)
 {
-    printf("IOVideoDecode %s (C API v%u)\n", iovd_library_version(), iovd_api_version());
+    printf("libvideoaccel %s (C API v%u)\n", iovd_library_version(), iovd_api_version());
 }
 
 static void show(const struct iovd_device *dev, void *context)
@@ -85,7 +85,7 @@ int main(int argc, char **argv)
     const char *arg = argc == 2 ? argv[1] : "";
     if (argc > 1 && strcmp(arg, "--codecs") && strcmp(arg, "--version") && strcmp(arg, "--self-test")) {
         int help = !strcmp(arg, "--help") || !strcmp(arg, "-h");
-        fputs("Usage: iovdinfo [--version | --codecs | --self-test | --help]\n"
+        fputs("Usage: videoaccel-info [--version | --codecs | --self-test | --help]\n"
               "  No options   List accelerators and H.264 capabilities.\n"
               "  --codecs     Separate driver, software and theoretical codec support.\n"
               "  --self-test  Decode a Baseline frame and verify every NV12 byte.\n",
@@ -96,7 +96,7 @@ int main(int argc, char **argv)
     if (!strcmp(arg, "--version"))
         return 0;
     if (iovd_api_version() != IOVD_API_VERSION) {
-        fprintf(stderr, "iovdinfo requires C API v%u\n", IOVD_API_VERSION);
+        fprintf(stderr, "videoaccel-info requires C API v%u\n", IOVD_API_VERSION);
         return 1;
     }
     if (!strcmp(arg, "--codecs")) {
@@ -111,6 +111,6 @@ int main(int argc, char **argv)
     int ready = 0;
     int rc = iovd_enumerate(show, &ready);
     if (rc)
-        fprintf(stderr, "IOVideoDecode: %s\n", iovd_strerror(rc));
+        fprintf(stderr, "libvideoaccel: %s\n", iovd_strerror(rc));
     return rc || !ready;
 }

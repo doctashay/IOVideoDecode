@@ -2,10 +2,10 @@ prefix=@PREFIX@
 libdir=${prefix}/lib
 includedir=${prefix}/include
 
-Name: IOVideoDecode
+Name: libvideoaccel
 Description: IOKit hardware H.264 decoding for Mac OS X
 Version: @VERSION@
-Libs: -L${libdir} -lIOVideoDecode
+Libs: -L${libdir} -lvideoaccel
 Libs.private: -framework IOKit -framework CoreFoundation
 Cflags: -I${includedir}
 Requires.private: @REQUIRES@

@@ -2,13 +2,13 @@
 #define IOVD_CLIENT_H
 
 #include <stddef.h>
-#include "IOVideoDecodeABI.h"
+#include "videoaccel_abi.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define IOVD_LIBRARY_VERSION "1.4.0"
+#define IOVD_LIBRARY_VERSION "1.4.1"
 #define IOVD_API_VERSION 1u
 
 /* Compare the linked library with these headers before starting a session. */

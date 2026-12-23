@@ -1,6 +1,6 @@
 #ifndef IOVD_STREAM_H
 #define IOVD_STREAM_H
-#include <IOVideoDecode/IOVideoDecode.h>
+#include <libvideoaccel/videoaccel.h>
 struct iovd_stream {
     iovd_decoder *decoder;
     struct iovd_h264_config config;

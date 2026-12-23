@@ -1,4 +1,4 @@
-#include <IOVideoDecode/IOVideoDecode.h>
+#include <libvideoaccel/videoaccel.h>
 #include <libavformat/avformat.h>
 #include <stdio.h>
 #include <stdlib.h>

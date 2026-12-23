@@ -1,7 +1,7 @@
-IOVideoDecode 1
+libvideoaccel 1
 ===============
 
-IOVideoDecodeABI.h defines the wire records. All fields use host byte
+videoaccel_abi.h defines the wire records. All fields use host byte
 order and fixed widths. Do not pack the structs. Set version to 1 in
 every record that has it, including nested config and picture records.
 Set bytes to the full record size. Unused fields, reserved words and

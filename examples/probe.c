@@ -1,4 +1,4 @@
-#include <IOVideoDecode/IOVideoDecode.h>
+#include <libvideoaccel/videoaccel.h>
 #include <stdio.h>
 
 static void show(const struct iovd_device *device, void *context)

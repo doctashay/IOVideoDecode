@@ -1,4 +1,4 @@
-#include <IOVideoDecode/IOVideoDecode.h>
+#include <libvideoaccel/videoaccel.h>
 #include "gpu.h"
 #ifdef __APPLE__
 #include <dlfcn.h>
